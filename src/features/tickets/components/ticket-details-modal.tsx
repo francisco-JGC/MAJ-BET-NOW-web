@@ -188,11 +188,25 @@ export function TicketDetailsModal({
             sellerName={sellerName}
           />
           <div className="mt-6 border-t border-border pt-5">
-            <div className="mb-3 flex items-center gap-2">
+            <div className="mb-3 flex flex-wrap items-center gap-2">
               <Receipt className="size-4 text-muted-foreground" />
               <h3 className="text-sm font-bold text-foreground">Líneas</h3>
               <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600">
                 {ticket.lines.length}
+              </span>
+              {/* El número del sorteo va acá, junto a las jugadas: es contra
+                  esto que el operador compara cada línea. */}
+              <span className="ml-auto flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/70">
+                Salió
+                {ticket.winningNumber ? (
+                  <span className="rounded-md bg-amber-500/10 px-2 py-0.5 font-mono text-xs font-bold normal-case tracking-wider text-amber-800 ring-1 ring-inset ring-amber-500/25">
+                    {ticket.winningNumber}
+                  </span>
+                ) : (
+                  <span className="font-normal normal-case text-muted-foreground/60">
+                    sorteo pendiente
+                  </span>
+                )}
               </span>
             </div>
             <ul className="divide-y divide-border/60 rounded-lg border border-border bg-card">
@@ -350,18 +364,6 @@ function InfoGrid({
       </ReadRow>
       <ReadRow label="Sorteo" icon={<Clock className="size-3.5" />}>
         {formatFull(ticket.drawAt)}
-      </ReadRow>
-      {/* El número contra el que se evaluó el boleto. Llega resuelto del
-          backend: cruzar la jugada con el resultado acá significaría
-          reimplementar las reglas de match (exacto/fácil/fecha/combo). */}
-      <ReadRow label="Número ganador" icon={<Trophy className="size-3.5" />}>
-        {ticket.winningNumber ? (
-          <span className="inline-flex items-center rounded-md bg-secondary px-2 py-0.5 font-mono text-sm font-bold tracking-wider text-foreground ring-1 ring-inset ring-border">
-            {ticket.winningNumber}
-          </span>
-        ) : (
-          <span className="text-muted-foreground/60">Sorteo pendiente</span>
-        )}
       </ReadRow>
       <ReadRow label="Sucursal" icon={<MapPin className="size-3.5" />}>
         {salePointName ?? <Empty />}

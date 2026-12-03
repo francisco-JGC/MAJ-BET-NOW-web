@@ -28,6 +28,8 @@ export interface Ticket {
   count: number;
   drawAt: string;
   cutoffMinutes: number;
+  /** Número ganador del sorteo. `null` si aún no se ejecutó. */
+  winningNumber: string | null;
   /** Marca visual — no afecta cálculos de pérdida ni listados. */
   isPaid: boolean;
   paidAt: string | null;
