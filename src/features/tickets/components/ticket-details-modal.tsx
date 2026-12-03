@@ -199,10 +199,19 @@ export function TicketDetailsModal({
               {ticket.lines.map((line) => (
                 <li
                   key={line.orderIndex}
-                  className="flex items-center justify-between gap-3 px-4 py-2.5"
+                  className={cn(
+                    'flex items-center justify-between gap-3 px-4 py-2.5',
+                    line.isWinner && 'bg-amber-500/[0.07]',
+                  )}
                 >
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-semibold text-foreground">
+                    <div className="flex items-center gap-1.5 truncate text-sm font-semibold text-foreground">
+                      {line.isWinner && (
+                        <Trophy
+                          className="size-3.5 shrink-0 text-amber-600"
+                          aria-hidden
+                        />
+                      )}
                       {line.label}
                     </div>
                     {line.subGameName && (
@@ -222,10 +231,21 @@ export function TicketDetailsModal({
                     </div>
                     <div>
                       <div className="text-[10px] uppercase tracking-wide text-muted-foreground/70">
-                        Premio
+                        {line.isWinner ? 'Ganó' : 'Premio'}
                       </div>
-                      <div className="text-sm font-semibold text-indigo-700 tabular-nums">
-                        {formatCurrency(line.prize)}
+                      {/* Ganadora: lo que realmente pagó. Perdedora: el
+                          premio potencial, que es lo único informativo. */}
+                      <div
+                        className={cn(
+                          'text-sm tabular-nums',
+                          line.isWinner
+                            ? 'font-bold text-amber-800'
+                            : 'font-semibold text-indigo-700',
+                        )}
+                      >
+                        {formatCurrency(
+                          line.isWinner ? line.wonPrize : line.prize,
+                        )}
                       </div>
                     </div>
                   </div>
@@ -330,6 +350,18 @@ function InfoGrid({
       </ReadRow>
       <ReadRow label="Sorteo" icon={<Clock className="size-3.5" />}>
         {formatFull(ticket.drawAt)}
+      </ReadRow>
+      {/* El número contra el que se evaluó el boleto. Llega resuelto del
+          backend: cruzar la jugada con el resultado acá significaría
+          reimplementar las reglas de match (exacto/fácil/fecha/combo). */}
+      <ReadRow label="Número ganador" icon={<Trophy className="size-3.5" />}>
+        {ticket.winningNumber ? (
+          <span className="inline-flex items-center rounded-md bg-secondary px-2 py-0.5 font-mono text-sm font-bold tracking-wider text-foreground ring-1 ring-inset ring-border">
+            {ticket.winningNumber}
+          </span>
+        ) : (
+          <span className="text-muted-foreground/60">Sorteo pendiente</span>
+        )}
       </ReadRow>
       <ReadRow label="Sucursal" icon={<MapPin className="size-3.5" />}>
         {salePointName ?? <Empty />}

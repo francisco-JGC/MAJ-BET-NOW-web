@@ -2,6 +2,10 @@ export interface TicketLine {
   label: string;
   amount: number;
   prize: number;
+  /** Si esta jugada acertó — resuelto por el backend. */
+  isWinner: boolean;
+  /** Lo que pagó ESTA línea. `prize` es el potencial. */
+  wonPrize: number;
   subGameId: string | null;
   subGameName: string | null;
   orderIndex: number;

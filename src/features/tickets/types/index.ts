@@ -4,6 +4,13 @@ export interface TicketLine {
   label: string;
   amount: number;
   prize: number;
+  /**
+   * Si esta jugada acertó. Lo resuelve el backend con `TicketEvaluator`:
+   * las reglas de match viven ahí y no se reimplementan en el cliente.
+   */
+  isWinner: boolean;
+  /** Lo que pagó ESTA línea. `prize` es el potencial, siempre > 0. */
+  wonPrize: number;
   subGameId: string | null;
   subGameName: string | null;
   orderIndex: number;
@@ -29,6 +36,8 @@ export interface Ticket {
   drawExecuted: boolean;
   /** Premio ganado (evaluado contra draw_result). 0 si no ganó o si el sorteo aún no se ejecutó. */
   wonPrize: number;
+  /** Número ganador del sorteo. `null` si el sorteo aún no se ejecutó. */
+  winningNumber: string | null;
   lines: TicketLine[];
   createdAt: string;
   updatedAt: string;
