@@ -8,6 +8,7 @@ import {
   MapPin,
   Receipt,
   Search,
+  Trophy,
   UserRound,
 } from 'lucide-react';
 
@@ -205,7 +206,7 @@ export function SalesPage() {
     });
     downloadXlsx('facturas', [{
       name: 'Facturas',
-      headers: ['Folio', 'Creado', 'Sucursal', 'Vendedor', 'Cliente', 'Juego', 'Sorteo', 'Total', 'Estado'],
+      headers: ['Folio', 'Creado', 'Sucursal', 'Vendedor', 'Cliente', 'Juego', 'Sorteo', 'Total', 'Premio', 'Estado'],
       rows: all.items.map((t) => [
         t.folio,
         fmtDateTime(t.createdAt),
@@ -215,6 +216,7 @@ export function SalesPage() {
         gameById.get(t.gameId)?.name ?? '',
         fmtDateTime(t.drawAt),
         t.total,
+        t.status === 'valid' ? t.wonPrize : 0,
         t.status === 'valid' ? 'Válido' : 'Anulado',
       ]),
     }]);
@@ -398,6 +400,7 @@ export function SalesPage() {
                 <th className="px-6 py-3">Sorteo</th>
                 <th className="px-6 py-3 text-right">Líneas</th>
                 <th className="px-6 py-3 text-right">Total</th>
+                <th className="px-6 py-3 text-right">Premio</th>
                 <th className="px-6 py-3">Estado</th>
               </tr>
             </thead>
@@ -407,7 +410,7 @@ export function SalesPage() {
               ) : items.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={9}
+                    colSpan={10}
                     className="px-6 py-14 text-center text-sm text-muted-foreground"
                   >
                     {search || status !== 'all' || gameId || salePointId || sellerId
@@ -510,11 +513,21 @@ function TicketRow({
   sellerName: string;
   onClick: () => void;
 }) {
+  // Un boleto es ganador cuando ya se evaluó contra el `draw_result` de su
+  // sorteo y pagó premio. `wonPrize` llega calculado del backend (el mismo
+  // valor que alimenta la página de Ganadores), así que no hay que volver a
+  // cruzar nada acá. Los anulados nunca pagan, aunque el número coincida.
+  const isWinner = ticket.status === 'valid' && ticket.wonPrize > 0;
+  const isPending = ticket.status === 'valid' && !ticket.drawExecuted;
+
   return (
     <tr
       onClick={onClick}
       className={cn(
-        'cursor-pointer transition hover:bg-slate-50/60',
+        'cursor-pointer transition',
+        isWinner
+          ? 'bg-amber-500/[0.07] hover:bg-amber-500/[0.12]'
+          : 'hover:bg-slate-50/60',
         ticket.status === 'voided' && 'opacity-60',
       )}
     >
@@ -547,6 +560,18 @@ function TicketRow({
       <td className="px-6 py-3.5 text-right tabular-nums font-semibold text-foreground">
         {formatCurrency(ticket.total)}
       </td>
+      <td className="px-6 py-3.5 text-right">
+        {isWinner ? (
+          <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-500/10 px-2 py-0.5 text-[13px] font-bold tabular-nums text-amber-800 ring-1 ring-inset ring-amber-500/25">
+            <Trophy className="size-3.5 shrink-0" aria-hidden />
+            {formatCurrency(ticket.wonPrize)}
+          </span>
+        ) : isPending ? (
+          <span className="text-[11px] text-muted-foreground/60">Pendiente</span>
+        ) : (
+          <span className="text-muted-foreground/40">—</span>
+        )}
+      </td>
       <td className="px-6 py-3.5">
         <StatusBadge status={ticket.status} />
       </td>
@@ -569,7 +594,7 @@ function StatusBadge({ status }: { status: TicketStatus }) {
 function SkeletonRow() {
   return (
     <tr>
-      {Array.from({ length: 9 }).map((_, i) => (
+      {Array.from({ length: 10 }).map((_, i) => (
         <td key={i} className="px-6 py-4">
           <div className="h-4 w-3/4 animate-pulse rounded bg-muted" />
         </td>

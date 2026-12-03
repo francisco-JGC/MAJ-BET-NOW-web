@@ -9,6 +9,7 @@ import {
   MapPin,
   Receipt,
   ShieldCheck,
+  Trophy,
   UserRound,
   X,
 } from 'lucide-react';
@@ -239,6 +240,18 @@ export function TicketDetailsModal({
                 {formatCurrency(ticket.total)}
               </span>
             </div>
+
+            {ticket.status === 'valid' && ticket.wonPrize > 0 && (
+              <div className="mt-3 flex items-center justify-between rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-3">
+                <span className="inline-flex items-center gap-2 text-sm font-semibold text-amber-900">
+                  <Trophy className="size-4 shrink-0" aria-hidden />
+                  Boleto ganador
+                </span>
+                <span className="text-lg font-black tabular-nums text-amber-800">
+                  {formatCurrency(ticket.wonPrize)}
+                </span>
+              </div>
+            )}
           </div>
 
           {ticket.status === 'voided' && (
